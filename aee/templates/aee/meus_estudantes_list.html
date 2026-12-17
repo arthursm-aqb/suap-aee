@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Meus estudantes{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">Meus estudantes acompanhados pelo AEE</h1>
+  </div>
+
+  {% if estudantes %}
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="tabela-meus-estudantes-caption"
+      class="table-wrapper"
+    >
+      <table class="data-table meus-estudantes-table">
+        <caption id="tabela-meus-estudantes-caption">
+          Estudantes vinculados a você ({{ page_obj.paginator.count }})
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Matrícula</th>
+            <th scope="col">Curso</th>
+            <th scope="col">Necessidade</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for estudante in estudantes %}
+            <tr>
+              <th scope="row">{{ estudante.nome }}</th>
+              <td>{{ estudante.matricula }}</td>
+              <td>{{ estudante.curso }}</td>
+              <td>{{ estudante.get_necessidade_display }}</td>
+              <td>
+                <div class="row-actions">
+                  <a
+                    href="{% url 'aee:estudante_detail' estudante.pk %}"
+                    class="btn btn-primary btn-sm"
+                  >
+                    Ver orientações <span class="visually-hidden">de {{ estudante.nome }}</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>Você não possui estudantes vinculados no momento.</p>
+    </div>
+  {% endif %}
+{% endblock %}

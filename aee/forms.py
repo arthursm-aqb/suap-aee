@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Estudante, PEI
+from .models import Acompanhamento, Estudante, PEI
 
 
 class EstudanteForm(forms.ModelForm):
@@ -205,3 +205,67 @@ class DevolverPEIForm(forms.Form):
                 'A justificativa é obrigatória para devolver o PEI.'
             )
         return justificativa
+
+
+class AcompanhamentoForm(forms.ModelForm):
+    class Meta:
+        model = Acompanhamento
+        fields = [
+            'data',
+            'orientacao_pedagogica',
+            'observacao_sigilosa',
+        ]
+        widgets = {
+            'data': forms.DateInput(
+                attrs={'type': 'date'},
+                format='%Y-%m-%d',
+            ),
+            'orientacao_pedagogica': forms.Textarea(
+                attrs={
+                    'rows': 4,
+                    'placeholder': 'Orientações visíveis aos docentes vinculados ao estudante',
+                }
+            ),
+            'observacao_sigilosa': forms.Textarea(
+                attrs={
+                    'rows': 4,
+                    'placeholder': 'Informações restritas à equipe e coordenação do AEE (opcional)',
+                }
+            ),
+        }
+        help_texts = {
+            'orientacao_pedagogica': 'Visível para os docentes vinculados a este estudante.',
+            'observacao_sigilosa': 'Sigilosa: nunca exibida para docentes.',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['data'].widget.attrs['max'] = timezone.localdate().isoformat()
+        for name, field in self.fields.items():
+            described_by = []
+            if field.help_text:
+                described_by.append(f'id_{name}_help')
+            if self.is_bound and name in self.errors:
+                field.widget.attrs['aria-invalid'] = 'true'
+                described_by.append(f'id_{name}_error')
+            if described_by:
+                field.widget.attrs['aria-describedby'] = ' '.join(described_by)
+
+    def full_clean(self):
+        super().full_clean()
+        for name, field in self.fields.items():
+            if name in self.errors:
+                field.widget.attrs['aria-invalid'] = 'true'
+                existing = field.widget.attrs.get('aria-describedby', '').split()
+                err_id = f'id_{name}_error'
+                if err_id not in existing:
+                    existing.append(err_id)
+                field.widget.attrs['aria-describedby'] = ' '.join(existing)
+
+    def clean_data(self):
+        data = self.cleaned_data.get('data')
+        if data and data > timezone.localdate():
+            raise forms.ValidationError(
+                'A data do acompanhamento não pode ser uma data futura.'
+            )
+        return data

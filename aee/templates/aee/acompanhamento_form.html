@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar acompanhamento — {{ estudante.nome }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">
+      Registrar acompanhamento — {{ estudante.nome }}
+    </h1>
+    <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-secondary">
+      Voltar para o estudante
+    </a>
+  </div>
+
+  <div class="card">
+    {% if form.errors %}
+      <div class="alert alert-error" role="alert">
+        Corrija os campos destacados abaixo antes de continuar.
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-grid" novalidate>
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="{{ form.data.id_for_label }}">{{ form.data.label }}</label>
+        {{ form.data }}
+        {% if form.data.errors %}
+          <p id="id_data_error" class="field-error" role="alert">
+            {{ form.data.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.orientacao_pedagogica.id_for_label }}">
+          {{ form.orientacao_pedagogica.label }}
+        </label>
+        <p id="id_orientacao_pedagogica_help" class="hint">
+          {{ form.orientacao_pedagogica.help_text }}
+        </p>
+        {{ form.orientacao_pedagogica }}
+        {% if form.orientacao_pedagogica.errors %}
+          <p id="id_orientacao_pedagogica_error" class="field-error" role="alert">
+            {{ form.orientacao_pedagogica.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.observacao_sigilosa.id_for_label }}">
+          {{ form.observacao_sigilosa.label }}
+        </label>
+        <p id="id_observacao_sigilosa_help" class="hint">
+          {{ form.observacao_sigilosa.help_text }}
+        </p>
+        {{ form.observacao_sigilosa }}
+        {% if form.observacao_sigilosa.errors %}
+          <p id="id_observacao_sigilosa_error" class="field-error" role="alert">
+            {{ form.observacao_sigilosa.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Salvar acompanhamento</button>
+        <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-secondary">
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

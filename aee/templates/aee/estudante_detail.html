@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load aee_tags %}
+
+{% block title %}{{ estudante.nome }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">{{ estudante.nome }}</h1>
+    <div class="form-actions">
+      {% if pode_registrar_acompanhamento %}
+        <a href="{% url 'aee:acompanhamento_create' estudante.pk %}" class="btn btn-primary">
+          Registrar acompanhamento
+        </a>
+      {% endif %}
+      {% if pode_editar_estudante %}
+        <a href="{% url 'aee:estudante_update' estudante.pk %}" class="btn btn-secondary">
+          Editar cadastro
+        </a>
+        <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">
+          Voltar para estudantes
+        </a>
+      {% elif user|em_grupo:"docente" %}
+        <a href="{% url 'aee:meus_estudantes' %}" class="btn btn-secondary">
+          Voltar para meus estudantes
+        </a>
+      {% else %}
+        <a href="{% url 'home' %}" class="btn btn-secondary">
+          Voltar ao início
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="dados-estudante-titulo">
+    <h2 id="dados-estudante-titulo">Dados do estudante</h2>
+    <dl class="detail-list">
+      <div>
+        <dt>Matrícula</dt>
+        <dd>{{ estudante.matricula }}</dd>
+      </div>
+      <div>
+        <dt>Curso</dt>
+        <dd>{{ estudante.curso }}</dd>
+      </div>
+      <div>
+        <dt>Necessidade</dt>
+        <dd>{{ estudante.get_necessidade_display }}</dd>
+      </div>
+      <div>
+        <dt>Situação</dt>
+        <dd>
+          {% if estudante.ativo %}
+            <span class="badge badge-ativo">Ativo</span>
+          {% else %}
+            <span class="badge badge-inativo">Inativo</span>
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="acompanhamentos-titulo">
+    <h2 id="acompanhamentos-titulo">Acompanhamentos</h2>
+
+    {% if acompanhamentos %}
+      <ol class="acompanhamento-list">
+        {% for item in acompanhamentos %}
+          <li class="acompanhamento-item">
+            <div class="acompanhamento-meta">
+              <strong>{{ item.data|date:"d/m/Y" }}</strong>
+              <span class="hint">
+                Registrado por {{ item.autor.get_full_name|default:item.autor.username }}
+              </span>
+            </div>
+
+            <div class="detail-text">
+              <h3>Orientação pedagógica</h3>
+              <p>{{ item.orientacao_pedagogica|linebreaksbr }}</p>
+
+              {% if pode_ver_sigilo and item.observacao_sigilosa %}
+                <div class="sigilo-box">
+                  <h3>Observação sigilosa (restrita ao AEE)</h3>
+                  <p>{{ item.observacao_sigilosa|linebreaksbr }}</p>
+                </div>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="hint">Nenhum acompanhamento registrado para este estudante.</p>
+    {% endif %}
+  </section>
+{% endblock %}
