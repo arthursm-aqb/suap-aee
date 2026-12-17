@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load aee_tags %}
+
+{% block title %}PEIs{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">Planos Educacionais Individualizados (PEI)</h1>
+    {% if user|em_grupo:"equipe_aee" %}
+      <a href="{% url 'aee:pei_create' %}" class="btn btn-primary">Novo PEI</a>
+    {% endif %}
+  </div>
+
+  <section class="card" aria-labelledby="filtros-pei-titulo">
+    <h2 id="filtros-pei-titulo">Buscar e filtrar</h2>
+    <form method="get" class="filter-form">
+      <div class="field">
+        <label for="id_busca_pei">Estudante, matrícula ou período</label>
+        <input
+          type="search"
+          id="id_busca_pei"
+          name="q"
+          value="{{ busca }}"
+          placeholder="Ex.: Ana Clara ou 2026.2"
+        >
+      </div>
+
+      <div class="field">
+        <label for="id_situacao">Situação</label>
+        <select id="id_situacao" name="situacao">
+          <option value="">Todas as situações</option>
+          {% for valor, rotulo in situacoes %}
+            <option value="{{ valor }}" {% if situacao_selecionada == valor %}selected{% endif %}>
+              {{ rotulo }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        {% if busca or situacao_selecionada %}
+          <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Limpar</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  {% if peis %}
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="tabela-peis-caption"
+      class="table-wrapper"
+    >
+      <table class="data-table pei-table">
+        <caption id="tabela-peis-caption">
+          Lista de PEIs ({{ page_obj.paginator.count }} encontrado{{ page_obj.paginator.count|pluralize:"s" }})
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Estudante</th>
+            <th scope="col">Período</th>
+            <th scope="col">Versão</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Autor</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pei in peis %}
+            <tr>
+              <th scope="row">{{ pei.estudante.nome }}</th>
+              <td>{{ pei.periodo }}</td>
+              <td>v{{ pei.versao }}</td>
+              <td>
+                <span class="badge badge-{{ pei.situacao|lower }}">
+                  {{ pei.get_situacao_display }}
+                </span>
+              </td>
+              <td>{{ pei.autor.username }}</td>
+              <td>
+                <div class="row-actions">
+                  <a
+                    href="{% url 'aee:pei_detail' pei.pk %}"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    Abrir <span class="visually-hidden">PEI {{ pei.periodo }} v{{ pei.versao }} de {{ pei.estudante.nome }}</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pagination" aria-label="Paginação de PEIs">
+        <p class="hint">
+          Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </p>
+        <div class="pagination-links">
+          {% if page_obj.has_previous %}
+            <a
+              class="btn btn-secondary btn-sm"
+              href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
+            >
+              Anterior
+            </a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a
+              class="btn btn-secondary btn-sm"
+              href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
+            >
+              Próxima
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="card">
+      <p>Nenhum PEI encontrado com os critérios informados.</p>
+    </div>
+  {% endif %}
+{% endblock %}
