@@ -10,13 +10,15 @@
 
     {% if user|em_grupo:"equipe_aee" %}
       <div class="form-actions">
-        <a href="{% url 'aee:estudante_list' %}" class="btn btn-primary">Ver estudantes</a>
+        <a href="{% url 'aee:painel' %}" class="btn btn-primary">Abrir painel</a>
+        <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Ver estudantes</a>
         <a href="{% url 'aee:estudante_create' %}" class="btn btn-secondary">Cadastrar estudante</a>
         <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Gerenciar PEIs</a>
       </div>
     {% elif user|em_grupo:"coordenacao_aee" %}
       <div class="form-actions">
-        <a href="{% url 'aee:pei_list' %}?situacao=EM_ANALISE" class="btn btn-primary">Analisar PEIs pendentes</a>
+        <a href="{% url 'aee:painel' %}" class="btn btn-primary">Abrir painel</a>
+        <a href="{% url 'aee:pei_list' %}?situacao=EM_ANALISE" class="btn btn-secondary">Analisar PEIs pendentes</a>
         <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Ver todos os PEIs</a>
       </div>
     {% elif user|em_grupo:"docente" %}

@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Count, Max, OuterRef, Q, Subquery
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -470,3 +470,39 @@ class PEINovaVersaoView(EquipeAEEMixin, View):
             f'Nova versão (v{novo_pei.versao}) criada como rascunho; versão anterior preservada.',
         )
         return redirect('aee:pei_detail', pk=novo_pei.pk)
+
+
+class PainelEquipeView(EquipeOuCoordenacaoAEEMixin, ListView):
+    model = Estudante
+    template_name = 'aee/painel.html'
+    context_object_name = 'estudantes'
+    paginate_by = 10
+
+    def get_queryset(self):
+        ultimo_pei_situacao = Subquery(
+            PEI.objects.filter(estudante=OuterRef('pk'))
+            .order_by('-periodo', '-versao')
+            .values('situacao')[:1]
+        )
+        return (
+            Estudante.objects.filter(ativo=True)
+            .annotate(
+                total_acompanhamentos=Count('acompanhamentos', distinct=True),
+                ultimo_acompanhamento=Max('acompanhamentos__data'),
+                situacao_pei_atual=ultimo_pei_situacao,
+            )
+            .filter(total_acompanhamentos__gt=0)
+            .order_by('ultimo_acompanhamento', 'nome')
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        peis_resumo = PEI.objects.aggregate(
+            em_analise=Count('id', filter=Q(situacao=PEI.Situacao.EM_ANALISE)),
+            devolvidos=Count('id', filter=Q(situacao=PEI.Situacao.DEVOLVIDO)),
+        )
+        context['total_estudantes_painel'] = context['page_obj'].paginator.count
+        context['peis_em_analise'] = peis_resumo['em_analise']
+        context['peis_devolvidos'] = peis_resumo['devolvidos']
+        context['situacao_labels'] = dict(PEI.Situacao.choices)
+        return context
