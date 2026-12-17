@@ -34,6 +34,16 @@
                 </a>
               </li>
             {% endif %}
+            {% if user|em_grupo:"equipe_aee" or user|em_grupo:"coordenacao_aee" %}
+              <li>
+                <a
+                  href="{% url 'aee:pei_list' %}"
+                  {% if request.resolver_match.url_name == 'pei_list' %}aria-current="page"{% endif %}
+                >
+                  PEIs
+                </a>
+              </li>
+            {% endif %}
             <li class="user-info">Olá, {{ user.username }}</li>
             <li>
               <form method="post" action="{% url 'logout' %}" class="inline-form">

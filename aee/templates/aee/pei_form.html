@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">{{ titulo }}</h1>
+    <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Voltar para PEIs</a>
+  </div>
+
+  <div class="card">
+    {% if form.errors %}
+      <div class="alert alert-error" role="alert">
+        {% if form.non_field_errors %}
+          {{ form.non_field_errors|join:" " }}
+        {% else %}
+          Corrija os campos destacados abaixo antes de continuar.
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-grid" novalidate>
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="{{ form.estudante.id_for_label }}">{{ form.estudante.label }}</label>
+        {{ form.estudante }}
+        {% if form.estudante.errors %}
+          <p id="id_estudante_error" class="field-error" role="alert">
+            {{ form.estudante.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.periodo.id_for_label }}">{{ form.periodo.label }}</label>
+        <p id="id_periodo_help" class="hint">{{ form.periodo.help_text }}</p>
+        {{ form.periodo }}
+        {% if form.periodo.errors %}
+          <p id="id_periodo_error" class="field-error" role="alert">
+            {{ form.periodo.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.objetivos.id_for_label }}">{{ form.objetivos.label }}</label>
+        {{ form.objetivos }}
+        {% if form.objetivos.errors %}
+          <p id="id_objetivos_error" class="field-error" role="alert">
+            {{ form.objetivos.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.adaptacoes.id_for_label }}">{{ form.adaptacoes.label }}</label>
+        {{ form.adaptacoes }}
+        {% if form.adaptacoes.errors %}
+          <p id="id_adaptacoes_error" class="field-error" role="alert">
+            {{ form.adaptacoes.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ acao }}</button>
+        <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

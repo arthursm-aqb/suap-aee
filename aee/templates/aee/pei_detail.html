@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}PEI {{ pei.periodo }} v{{ pei.versao }} — {{ pei.estudante.nome }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">
+      PEI {{ pei.periodo }} (v{{ pei.versao }}) — {{ pei.estudante.nome }}
+    </h1>
+    <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Voltar para PEIs</a>
+  </div>
+
+  <section class="card" aria-labelledby="detalhes-pei-titulo">
+    <h2 id="detalhes-pei-titulo">Dados do plano</h2>
+
+    <dl class="detail-list">
+      <div>
+        <dt>Estudante</dt>
+        <dd>{{ pei.estudante.nome }} ({{ pei.estudante.matricula }})</dd>
+      </div>
+      <div>
+        <dt>Período</dt>
+        <dd>{{ pei.periodo }}</dd>
+      </div>
+      <div>
+        <dt>Versão</dt>
+        <dd>v{{ pei.versao }}</dd>
+      </div>
+      <div>
+        <dt>Situação</dt>
+        <dd>
+          <span class="badge badge-{{ pei.situacao|lower }}">
+            {{ pei.get_situacao_display }}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>Autor</dt>
+        <dd>{{ pei.autor.get_full_name|default:pei.autor.username }}</dd>
+      </div>
+    </dl>
+
+    <div class="detail-text">
+      <h3>Objetivos</h3>
+      <p>{{ pei.objetivos|linebreaksbr }}</p>
+
+      <h3>Adaptações</h3>
+      <p>{{ pei.adaptacoes|linebreaksbr }}</p>
+    </div>
+
+    {% if pode_editar or pode_enviar_analise or pode_nova_versao %}
+      <div class="form-actions">
+        {% if pode_editar %}
+          <a href="{% url 'aee:pei_update' pei.pk %}" class="btn btn-secondary">Editar PEI</a>
+        {% endif %}
+
+        {% if pode_enviar_analise %}
+          <form method="post" action="{% url 'aee:pei_enviar_analise' pei.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Enviar para análise</button>
+          </form>
+        {% endif %}
+
+        {% if pode_nova_versao %}
+          <form method="post" action="{% url 'aee:pei_nova_versao' pei.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Nova versão</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if pode_analisar %}
+    <section class="card" aria-labelledby="analise-coordenacao-titulo">
+      <h2 id="analise-coordenacao-titulo">Análise da coordenação</h2>
+
+      <div class="form-actions">
+        <form method="post" action="{% url 'aee:pei_aprovar' pei.pk %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">Aprovar PEI</button>
+        </form>
+      </div>
+
+      <hr class="divider">
+
+      <form method="post" action="{% url 'aee:pei_devolver' pei.pk %}" class="form-grid" novalidate>
+        {% csrf_token %}
+        <div class="field">
+          <label for="{{ devolver_form.justificativa.id_for_label }}">
+            {{ devolver_form.justificativa.label }}
+          </label>
+          <p id="id_justificativa_help" class="hint">
+            Obrigatória para devolver o PEI à equipe AEE.
+          </p>
+          {{ devolver_form.justificativa }}
+          {% if devolver_form.justificativa.errors %}
+            <p id="id_justificativa_error" class="field-error" role="alert">
+              {{ devolver_form.justificativa.errors|join:" " }}
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-danger">Devolver PEI</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="card" aria-labelledby="historico-pei-titulo">
+    <h2 id="historico-pei-titulo">Histórico de transições</h2>
+    {% if historicos %}
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="tabela-historico-caption"
+        class="table-wrapper"
+      >
+        <table class="data-table historico-table">
+          <caption id="tabela-historico-caption">
+            Registro de alterações de situação do PEI
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Data/Hora</th>
+              <th scope="col">Usuário</th>
+              <th scope="col">De</th>
+              <th scope="col">Para</th>
+              <th scope="col">Justificativa</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in historicos %}
+              <tr>
+                <th scope="row">{{ item.data_hora|date:"d/m/Y H:i" }}</th>
+                <td>{{ item.usuario.get_full_name|default:item.usuario.username }}</td>
+                <td>{{ item.get_situacao_anterior_display|default:"—" }}</td>
+                <td>{{ item.get_situacao_nova_display }}</td>
+                <td>{{ item.justificativa|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="hint">Nenhuma transição registrada até o momento.</p>
+    {% endif %}
+  </section>
+{% endblock %}

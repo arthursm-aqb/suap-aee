@@ -423,6 +423,61 @@ fieldset.docentes-fieldset {
   color: var(--danger-700);
 }
 
+.badge-rascunho {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.badge-em_analise {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-aprovado {
+  background-color: var(--green-100);
+  color: var(--green-900);
+}
+
+.badge-devolvido {
+  background-color: var(--danger-50);
+  color: var(--danger-700);
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.875rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.detail-list dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.detail-list dd {
+  margin: 0.15rem 0 0;
+  font-weight: 500;
+}
+
+.detail-text h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+  color: var(--green-900);
+}
+
+.detail-text p {
+  margin: 0 0 0.75rem;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1.25rem 0;
+}
+
 .row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -466,35 +521,50 @@ fieldset.docentes-fieldset {
   }
 
   .data-table {
-    --label-matricula: "Matrícula";
-    --label-curso: "Curso";
-    --label-necessidade: "Necessidade";
-    --label-situacao: "Situação";
-    --label-acoes: "Ações";
+    --label-col-2: "Matrícula";
+    --label-col-3: "Curso";
+    --label-col-4: "Necessidade";
+    --label-col-5: "Situação";
+    --label-col-6: "Ações";
+  }
+
+  .pei-table {
+    --label-col-2: "Período";
+    --label-col-3: "Versão";
+    --label-col-4: "Situação";
+    --label-col-5: "Autor";
+    --label-col-6: "Ações";
+  }
+
+  .historico-table {
+    --label-col-2: "Usuário";
+    --label-col-3: "De";
+    --label-col-4: "Para";
+    --label-col-5: "Justificativa";
   }
 
   .data-table tbody td:nth-child(2)::before {
-    content: var(--label-matricula) ": ";
+    content: var(--label-col-2) ": ";
     font-weight: 600;
   }
 
   .data-table tbody td:nth-child(3)::before {
-    content: var(--label-curso) ": ";
+    content: var(--label-col-3) ": ";
     font-weight: 600;
   }
 
   .data-table tbody td:nth-child(4)::before {
-    content: var(--label-necessidade) ": ";
+    content: var(--label-col-4) ": ";
     font-weight: 600;
   }
 
   .data-table tbody td:nth-child(5)::before {
-    content: var(--label-situacao) ": ";
+    content: var(--label-col-5) ": ";
     font-weight: 600;
   }
 
   .data-table tbody td:nth-child(6)::before {
-    content: var(--label-acoes) ": ";
+    content: var(--label-col-6) ": ";
     font-weight: 600;
     display: block;
     margin-bottom: 0.35rem;
