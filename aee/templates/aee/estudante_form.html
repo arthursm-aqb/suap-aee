@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">{{ titulo }}</h1>
+    <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Voltar para a lista</a>
+  </div>
+
+  <div class="card">
+    {% if form.errors %}
+      <div class="alert alert-error" role="alert">
+        Corrija os campos destacados abaixo antes de continuar.
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-grid" novalidate>
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="{{ form.matricula.id_for_label }}">{{ form.matricula.label }}</label>
+        <p id="id_matricula_help" class="hint">{{ form.matricula.help_text }}</p>
+        {{ form.matricula }}
+        {% if form.matricula.errors %}
+          <p id="id_matricula_error" class="field-error" role="alert">
+            {{ form.matricula.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }}</label>
+        {{ form.nome }}
+        {% if form.nome.errors %}
+          <p id="id_nome_error" class="field-error" role="alert">
+            {{ form.nome.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}</label>
+        {{ form.data_nascimento }}
+        {% if form.data_nascimento.errors %}
+          <p id="id_data_nascimento_error" class="field-error" role="alert">
+            {{ form.data_nascimento.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.curso.id_for_label }}">{{ form.curso.label }}</label>
+        {{ form.curso }}
+        {% if form.curso.errors %}
+          <p id="id_curso_error" class="field-error" role="alert">
+            {{ form.curso.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.necessidade.id_for_label }}">{{ form.necessidade.label }}</label>
+        {{ form.necessidade }}
+        {% if form.necessidade.errors %}
+          <p id="id_necessidade_error" class="field-error" role="alert">
+            {{ form.necessidade.errors|join:" " }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="checkbox-inline">
+        {{ form.ativo }}
+        <label for="{{ form.ativo.id_for_label }}">{{ form.ativo.label }}</label>
+      </div>
+
+      <fieldset class="docentes-fieldset">
+        <legend>{{ form.docentes.label }}</legend>
+        <p id="id_docentes_help" class="hint">{{ form.docentes.help_text }}</p>
+        <div class="docentes-options">
+          {{ form.docentes }}
+        </div>
+        {% if form.docentes.errors %}
+          <p id="id_docentes_error" class="field-error" role="alert">
+            {{ form.docentes.errors|join:" " }}
+          </p>
+        {% endif %}
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ acao }}</button>
+        <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

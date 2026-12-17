@@ -1,0 +1,68 @@
+{% load static aee_tags %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SUAP AEE{% endblock %} | Atendimento Educacional Especializado</title>
+  <link rel="stylesheet" href="{% static 'aee/css/style.css' %}">
+</head>
+<body>
+  <a href="#conteudo-principal" class="skip-link visually-hidden">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="{% url 'home' %}" class="brand">SUAP · AEE</a>
+      {% if user.is_authenticated %}
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+            {% if user|em_grupo:"equipe_aee" %}
+              <li>
+                <a
+                  href="{% url 'aee:estudante_list' %}"
+                  {% if request.resolver_match.url_name == 'estudante_list' %}aria-current="page"{% endif %}
+                >
+                  Estudantes
+                </a>
+              </li>
+              <li>
+                <a
+                  href="{% url 'aee:estudante_create' %}"
+                  {% if request.resolver_match.url_name == 'estudante_create' %}aria-current="page"{% endif %}
+                >
+                  Novo estudante
+                </a>
+              </li>
+            {% endif %}
+            <li class="user-info">Olá, {{ user.username }}</li>
+            <li>
+              <form method="post" action="{% url 'logout' %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-link">Sair</button>
+              </form>
+            </li>
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages" aria-live="polite">
+        {% for message in messages %}
+          <li class="alert{% if message.tags == 'error' %} alert-error{% endif %}" role="status">
+            {{ message }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    SUAP — Atendimento Educacional Especializado (AEE)
+  </footer>
+</body>
+</html>
