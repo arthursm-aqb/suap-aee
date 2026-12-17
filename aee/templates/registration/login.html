@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block content %}
+  <div class="card narrow-card">
+    <h1 id="conteudo-principal" tabindex="-1">Entrar no SUAP AEE</h1>
+    <p class="hint">Informe seu usuário e senha para acessar o sistema.</p>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">
+        {% for error in form.non_field_errors %}
+          {{ error }}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_username">Usuário</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          autocomplete="username"
+          required
+          autofocus
+          value="{{ form.username.value|default:'' }}"
+        >
+      </div>
+
+      <div class="field">
+        <label for="id_password">Senha</label>
+        <input
+          type="password"
+          name="password"
+          id="id_password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

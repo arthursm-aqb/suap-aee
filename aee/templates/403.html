@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso negado{% endblock %}
+
+{% block content %}
+  <div class="card narrow-card">
+    <h1 id="conteudo-principal" tabindex="-1">Acesso negado (403)</h1>
+    <p>Você não possui permissão para acessar esta funcionalidade. Esta área é restrita aos integrantes da equipe AEE.</p>
+    <div class="form-actions">
+      <a href="{% url 'home' %}" class="btn btn-primary">Voltar para a tela inicial</a>
+    </div>
+  </div>
+{% endblock %}
