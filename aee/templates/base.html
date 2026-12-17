@@ -16,6 +16,16 @@
       {% if user.is_authenticated %}
         <nav class="site-nav" aria-label="Principal">
           <ul>
+            {% if user|em_grupo:"equipe_aee" or user|em_grupo:"coordenacao_aee" %}
+              <li>
+                <a
+                  href="{% url 'aee:painel' %}"
+                  {% if request.resolver_match.url_name == 'painel' %}aria-current="page"{% endif %}
+                >
+                  Painel
+                </a>
+              </li>
+            {% endif %}
             {% if user|em_grupo:"equipe_aee" %}
               <li>
                 <a

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load aee_tags %}
+
+{% block title %}Painel da equipe{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 id="conteudo-principal" tabindex="-1">Painel da equipe AEE</h1>
+  </div>
+
+  <section class="summary-grid" aria-label="Resumo do acompanhamento">
+    <div class="summary-card">
+      <span class="summary-label">Estudantes ativos em acompanhamento</span>
+      <strong class="summary-value">{{ total_estudantes_painel }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">PEIs em análise</span>
+      <strong class="summary-value">{{ peis_em_analise }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">PEIs devolvidos</span>
+      <strong class="summary-value">{{ peis_devolvidos }}</strong>
+    </div>
+  </section>
+
+  {% if estudantes %}
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="tabela-painel-caption"
+      class="table-wrapper"
+    >
+      <table class="data-table painel-table">
+        <caption id="tabela-painel-caption">
+          Estudantes ativos com acompanhamentos registrados (do acompanhamento mais antigo ao mais recente)
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Estudante</th>
+            <th scope="col">Curso</th>
+            <th scope="col">Acompanhamentos</th>
+            <th scope="col">Último acompanhamento</th>
+            <th scope="col">PEI atual</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for estudante in estudantes %}
+            <tr>
+              <th scope="row">{{ estudante.nome }}</th>
+              <td>{{ estudante.curso }}</td>
+              <td>{{ estudante.total_acompanhamentos }}</td>
+              <td>{{ estudante.ultimo_acompanhamento|date:"d/m/Y" }}</td>
+              <td>
+                {% if estudante.situacao_pei_atual %}
+                  <span class="badge badge-{{ estudante.situacao_pei_atual|lower }}">
+                    {{ estudante.situacao_pei_atual|rotulo_situacao_pei }}
+                  </span>
+                {% else %}
+                  <span class="badge badge-rascunho">Sem PEI</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a
+                    href="{% url 'aee:estudante_detail' estudante.pk %}"
+                    class="btn btn-primary btn-sm"
+                  >
+                    Abrir <span class="visually-hidden">acompanhamentos de {{ estudante.nome }}</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pagination" aria-label="Paginação do painel">
+        <p class="hint">
+          Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </p>
+        <div class="pagination-links">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">
+              Anterior
+            </a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">
+              Próxima
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="card">
+      <p>Nenhum estudante ativo possui acompanhamentos registrados até o momento.</p>
+    </div>
+  {% endif %}
+{% endblock %}

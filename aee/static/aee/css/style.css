@@ -511,6 +511,36 @@ fieldset.docentes-fieldset {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-card {
+  background-color: var(--white);
+  border: 1px solid var(--border-subtle);
+  border-top: 4px solid var(--green-800);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.summary-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.summary-value {
+  font-size: 1.75rem;
+  color: var(--green-900);
+  line-height: 1.1;
+}
+
 .row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -581,6 +611,14 @@ fieldset.docentes-fieldset {
     --label-col-3: "Curso";
     --label-col-4: "Necessidade";
     --label-col-5: "Ações";
+  }
+
+  .painel-table {
+    --label-col-2: "Curso";
+    --label-col-3: "Acompanhamentos";
+    --label-col-4: "Último acompanhamento";
+    --label-col-5: "PEI atual";
+    --label-col-6: "Ações";
   }
 
   .data-table tbody td:nth-child(2)::before {
