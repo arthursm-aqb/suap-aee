@@ -92,6 +92,12 @@
               <td>
                 <div class="row-actions">
                   <a
+                    href="{% url 'aee:estudante_detail' estudante.pk %}"
+                    class="btn btn-primary btn-sm"
+                  >
+                    Ver <span class="visually-hidden">{{ estudante.nome }}</span>
+                  </a>
+                  <a
                     href="{% url 'aee:estudante_update' estudante.pk %}"
                     class="btn btn-secondary btn-sm"
                   >

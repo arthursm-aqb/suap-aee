@@ -44,6 +44,16 @@
                 </a>
               </li>
             {% endif %}
+            {% if user|em_grupo:"docente" %}
+              <li>
+                <a
+                  href="{% url 'aee:meus_estudantes' %}"
+                  {% if request.resolver_match.url_name == 'meus_estudantes' %}aria-current="page"{% endif %}
+                >
+                  Meus estudantes
+                </a>
+              </li>
+            {% endif %}
             <li class="user-info">Olá, {{ user.username }}</li>
             <li>
               <form method="post" action="{% url 'logout' %}" class="inline-form">

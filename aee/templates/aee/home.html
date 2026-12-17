@@ -19,6 +19,10 @@
         <a href="{% url 'aee:pei_list' %}?situacao=EM_ANALISE" class="btn btn-primary">Analisar PEIs pendentes</a>
         <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Ver todos os PEIs</a>
       </div>
+    {% elif user|em_grupo:"docente" %}
+      <div class="form-actions">
+        <a href="{% url 'aee:meus_estudantes' %}" class="btn btn-primary">Ver meus estudantes</a>
+      </div>
     {% else %}
       <p class="hint">Utilize o menu superior para acessar as funcionalidades disponíveis para o seu perfil.</p>
     {% endif %}
