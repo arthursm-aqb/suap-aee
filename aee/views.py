@@ -9,8 +9,8 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
-from .forms import DevolverPEIForm, EstudanteForm, PEIForm
-from .models import Estudante, HistoricoPEI, PEI
+from .forms import AcompanhamentoForm, DevolverPEIForm, EstudanteForm, PEIForm
+from .models import Acompanhamento, Estudante, HistoricoPEI, PEI
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
@@ -41,6 +41,14 @@ class CoordenacaoAEEMixin(GrupoRequiredMixin):
 
 class EquipeOuCoordenacaoAEEMixin(GrupoRequiredMixin):
     grupos_permitidos = ('equipe_aee', 'coordenacao_aee')
+
+
+class DocenteAEEMixin(GrupoRequiredMixin):
+    grupos_permitidos = ('docente',)
+
+
+class AEEOuDocenteMixin(GrupoRequiredMixin):
+    grupos_permitidos = ('equipe_aee', 'coordenacao_aee', 'docente')
 
 
 class EstudanteListView(EquipeAEEMixin, ListView):
@@ -138,6 +146,88 @@ class EstudanteInativarView(EquipeAEEMixin, View):
                 f'Estudante {estudante.nome} já está inativo.',
             )
         return redirect('aee:estudante_list')
+
+
+class MeusEstudantesListView(DocenteAEEMixin, ListView):
+    model = Estudante
+    template_name = 'aee/meus_estudantes_list.html'
+    context_object_name = 'estudantes'
+    paginate_by = 10
+
+    def get_queryset(self):
+        return (
+            Estudante.objects.filter(ativo=True, docentes=self.request.user)
+            .order_by('nome')
+        )
+
+
+class EstudanteDetailView(AEEOuDocenteMixin, DetailView):
+    model = Estudante
+    template_name = 'aee/estudante_detail.html'
+    context_object_name = 'estudante'
+
+    def _is_equipe_ou_coordenacao(self):
+        return self.request.user.groups.filter(
+            name__in=('equipe_aee', 'coordenacao_aee')
+        ).exists()
+
+    def get_object(self, queryset=None):
+        estudante = super().get_object(queryset)
+        if not self._is_equipe_ou_coordenacao():
+            if not estudante.docentes.filter(pk=self.request.user.pk).exists():
+                raise PermissionDenied(
+                    'Você não está vinculado a este estudante.'
+                )
+        return estudante
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        grupos = set(self.request.user.groups.values_list('name', flat=True))
+        is_equipe = 'equipe_aee' in grupos
+        is_coord = 'coordenacao_aee' in grupos
+        pode_ver_sigilo = is_equipe or is_coord
+
+        acompanhamentos = (
+            self.object.acompanhamentos.select_related('autor')
+            .order_by('-data', '-id')
+        )
+        if not pode_ver_sigilo:
+            acompanhamentos = acompanhamentos.defer('observacao_sigilosa')
+
+        context['acompanhamentos'] = acompanhamentos
+        context['pode_ver_sigilo'] = pode_ver_sigilo
+        context['pode_registrar_acompanhamento'] = is_equipe
+        context['pode_editar_estudante'] = is_equipe
+        return context
+
+
+class AcompanhamentoCreateView(EquipeAEEMixin, CreateView):
+    model = Acompanhamento
+    form_class = AcompanhamentoForm
+    template_name = 'aee/acompanhamento_form.html'
+
+    def get_estudante(self):
+        if not hasattr(self, '_estudante'):
+            self._estudante = get_object_or_404(Estudante, pk=self.kwargs['pk'])
+        return self._estudante
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['estudante'] = self.get_estudante()
+        return context
+
+    def form_valid(self, form):
+        form.instance.estudante = self.get_estudante()
+        form.instance.autor = self.request.user
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            f'Acompanhamento registrado para {self.object.estudante.nome}.',
+        )
+        return response
+
+    def get_success_url(self):
+        return reverse('aee:estudante_detail', kwargs={'pk': self.object.estudante.pk})
 
 
 def _build_pei_detail_context(request, pei, devolver_form=None):
